@@ -1,0 +1,35 @@
+title: LSASS Process Memory Access
+id: 2c3d4e5f-6071-4823-9a4b-0c1d2e3f4a5b
+status: experimental
+description: Detects a process opening a handle to lsass.exe with access rights consistent with credential dumping (Sysmon Event ID 10).
+references:
+  - https://attack.mitre.org/techniques/T1003/001/
+author: Amr Bakouban
+date: 2026/09/10
+logsource:
+  product: windows
+  category: process_access
+detection:
+  selection:
+    TargetImage|endswith: '\lsass.exe'
+    GrantedAccess|contains:
+      - '0x1010'
+      - '0x1410'
+      - '0x1438'
+      - '0x143a'
+      - '0x1fffff'
+  filter_known:
+    SourceImage|endswith:
+      - '\wininit.exe'
+      - '\MsMpEng.exe'
+  condition: selection and not filter_known
+fields:
+  - SourceImage
+  - GrantedAccess
+  - TargetImage
+falsepositives:
+  - EDR and AV products reading lsass; add them to filter_known
+level: high
+tags:
+  - attack.credential_access
+  - attack.t1003.001

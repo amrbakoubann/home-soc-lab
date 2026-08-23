@@ -1,0 +1,32 @@
+title: Sliver C2 HTTPS Implant JA4 Fingerprint
+id: 1b2c3d4e-5f60-4712-8839-9a0b1c2d3e4f
+status: experimental
+description: >
+  Detects the JA4 TLS client fingerprint of the Sliver framework's default
+  HTTPS implant observed in the lab. Replace the placeholder JA4 with the
+  fingerprint recorded from your own Sliver build (docs/06 records it).
+references:
+  - https://github.com/BishopFox/sliver
+  - https://blog.foxio.io/ja4+-network-fingerprinting
+author: Amr Bakouban
+date: 2026/09/10
+logsource:
+  category: network_connection
+  product: zeek
+  service: ssl
+detection:
+  selection:
+    # PLACEHOLDER — replace with the JA4 you record in the lab (docs/06).
+    ja4|startswith: 't13d190800_'
+  condition: selection
+fields:
+  - id.orig_h
+  - id.resp_h
+  - server_name
+  - ja4
+falsepositives:
+  - Legitimate clients sharing the same TLS stack signature (verify with SNI/IP)
+level: high
+tags:
+  - attack.command_and_control
+  - attack.t1071.001

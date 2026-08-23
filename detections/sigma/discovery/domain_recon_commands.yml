@@ -1,0 +1,36 @@
+title: Built-in Domain and Host Discovery Commands
+id: 93041526-d7e8-4f90-8112-7d8e9f012345
+status: experimental
+description: Detects clusters of native discovery commands typically run soon after initial access.
+references:
+  - https://attack.mitre.org/tactics/TA0007/
+author: Amr Bakouban
+date: 2026/09/10
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith:
+      - '\whoami.exe'
+      - '\net.exe'
+      - '\net1.exe'
+      - '\nltest.exe'
+      - '\systeminfo.exe'
+    CommandLine|contains:
+      - 'group "Domain Admins"'
+      - '/domain'
+      - 'trusted_domains'
+      - 'whoami /all'
+  condition: selection
+fields:
+  - Image
+  - CommandLine
+  - User
+falsepositives:
+  - Administrators performing legitimate enumeration
+level: low
+tags:
+  - attack.discovery
+  - attack.t1087.002
+  - attack.t1482

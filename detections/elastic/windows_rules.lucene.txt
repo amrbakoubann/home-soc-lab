@@ -1,0 +1,17 @@
+process.command_line:(*sekurlsa\:\:* OR *lsadump\:\:* OR *kerberos\:\:* OR *privilege\:\:debug* OR *DumpCreds*)
+
+(winlog.event_data.TargetImage:*\\lsass.exe AND (winlog.event_data.GrantedAccess:(*0x1010* OR *0x1410* OR *0x1438* OR *0x143a* OR *0x1fffff*))) AND (NOT (process.executable.caseless:(*\\wininit.exe OR *\\MsMpEng.exe)))
+
+(process.executable.caseless:*\\schtasks.exe AND process.command_line:*\/create*) AND (NOT process.command_line:*\\Microsoft\\Windows\\*)
+
+registry.path:(*\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\* OR *\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\\* OR *\\Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Run\\*)
+
+process.parent.executable.caseless:*\\WmiPrvSE.exe AND (process.executable.caseless:(*\\cmd.exe OR *\\powershell.exe OR *\\pwsh.exe))
+
+winlog.channel:System AND (event.code:7045 AND ((winlog.event_data.ServiceName:(*PSEXESVC* OR *PAExec*)) AND (winlog.event_data.ImagePath:(*\\ADMIN$\\* OR *cmd.exe\ \/c* OR *powershell*))))
+
+(process.executable.caseless:(*\\powershell.exe OR *\\pwsh.exe)) AND (process.command_line:(*\ \-enc\ * OR *\ \-EncodedCommand\ * OR *\ \-e\ *))
+
+(process.executable.caseless:(*\\whoami.exe OR *\\net.exe OR *\\net1.exe OR *\\nltest.exe OR *\\systeminfo.exe)) AND (process.command_line:(*group\ \"Domain\ Admins\"* OR *\/domain* OR *trusted_domains* OR *whoami\ \/all*))
+
+winlog.channel:Security AND event.code:1102

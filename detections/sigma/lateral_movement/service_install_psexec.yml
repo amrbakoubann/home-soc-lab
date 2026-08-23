@@ -1,0 +1,36 @@
+title: Remote Service Installation (PsExec-style)
+id: 60718293-a4b5-4c67-9e8f-4a5b6c7d8e9f
+status: experimental
+description: Detects installation of a new Windows service, the signature left by PsExec-style lateral movement (Security Event ID 7045).
+references:
+  - https://attack.mitre.org/techniques/T1021/002/
+  - https://attack.mitre.org/techniques/T1569/002/
+author: Amr Bakouban
+date: 2026/09/10
+logsource:
+  product: windows
+  service: system
+detection:
+  selection:
+    EventID: 7045
+  suspicious:
+    ServiceName|contains:
+      - 'PSEXESVC'
+      - 'PAExec'
+    ImagePath|contains:
+      - '\ADMIN$\'
+      - 'cmd.exe /c'
+      - 'powershell'
+  condition: selection and suspicious
+fields:
+  - ServiceName
+  - ImagePath
+  - AccountName
+falsepositives:
+  - Legitimate remote administration tooling
+level: high
+tags:
+  - attack.lateral_movement
+  - attack.t1021.002
+  - attack.execution
+  - attack.t1569.002

@@ -1,0 +1,28 @@
+title: Scheduled Task Creation via schtasks
+id: 5f607182-93a4-4b56-8d7e-3f4a5b6c7d8e
+status: experimental
+description: Detects scheduled task creation from the command line, a common persistence and lateral-movement primitive.
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+author: Amr Bakouban
+date: 2026/09/10
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection:
+    Image|endswith: '\schtasks.exe'
+    CommandLine|contains: '/create'
+  filter:
+    CommandLine|contains: '\Microsoft\Windows\'
+  condition: selection and not filter
+fields:
+  - CommandLine
+  - User
+  - ParentImage
+falsepositives:
+  - Administrative task scheduling; scope by user and parent process
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1053.005

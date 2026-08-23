@@ -1,0 +1,68 @@
+name: detections-ci
+
+# Detection-as-code gate: every push and PR validates the Sigma rules, runs
+# the Python tests (bridge + rule schema), and regenerates the converted
+# EQL / Lucene / KQL so the committed outputs never drift from the source.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate-and-convert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install tooling
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Lint Sigma rules
+        run: sigma check detections/sigma/
+
+      - name: Unit tests (bridge + rule schema)
+        run: pytest -q
+
+      - name: Convert to Elastic (EQL + Lucene)
+        run: |
+          WIN="detections/sigma/credential_access detections/sigma/persistence detections/sigma/lateral_movement detections/sigma/execution detections/sigma/discovery detections/sigma/defense_evasion"
+          sigma convert -t eql    -p ecs_windows $WIN > detections/elastic/windows_rules.eql
+          sigma convert -t lucene -p ecs_windows $WIN > detections/elastic/windows_rules.lucene.txt
+          sigma convert -t lucene -p ecs_zeek_beats detections/sigma/command_and_control/sliver_https_ja4.yml > detections/elastic/zeek_sliver_ja4.lucene.txt
+
+      - name: Convert to Sentinel / Defender (KQL)
+        run: |
+          WIN="detections/sigma/credential_access detections/sigma/persistence detections/sigma/lateral_movement detections/sigma/execution detections/sigma/discovery detections/sigma/defense_evasion"
+          sigma convert -t kusto $WIN > detections/sentinel/windows_rules.kql
+          : > detections/sentinel/defender_advanced_hunting.kql
+          for r in $(find detections/sigma -name '*.yml' | sort); do
+            q=$(sigma convert -t kusto -p microsoft_365_defender "$r" 2>/dev/null || true)
+            if [ -n "$q" ]; then
+              title=$(grep -m1 '^title:' "$r" | sed 's/title: //')
+              { echo "// $title"; echo "// source: $r"; echo "$q"; echo; } >> detections/sentinel/defender_advanced_hunting.kql
+            fi
+          done
+
+      - name: Fail if generated outputs drifted from source
+        run: |
+          if ! git diff --quiet -- detections/elastic detections/sentinel; then
+            echo "::error::Converted rule outputs are stale. Run 'make convert' and commit the result."
+            git --no-pager diff -- detections/elastic detections/sentinel
+            exit 1
+          fi
+
+      - name: Upload converted rules
+        uses: actions/upload-artifact@v4
+        with:
+          name: converted-detections
+          path: |
+            detections/elastic/
+            detections/sentinel/

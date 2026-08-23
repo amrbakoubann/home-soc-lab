@@ -1,0 +1,30 @@
+// Mimikatz Command-Line and Module Indicators
+// source: detections/sigma/credential_access/mimikatz_indicators.yml
+DeviceProcessEvents
+| where ProcessCommandLine contains "sekurlsa::" or ProcessCommandLine contains "lsadump::" or ProcessCommandLine contains "kerberos::" or ProcessCommandLine contains "privilege::debug" or ProcessCommandLine contains "DumpCreds"
+
+// Built-in Domain and Host Discovery Commands
+// source: detections/sigma/discovery/domain_recon_commands.yml
+DeviceProcessEvents
+| where (FolderPath endswith "\whoami.exe" or FolderPath endswith "\net.exe" or FolderPath endswith "\net1.exe" or FolderPath endswith "\nltest.exe" or FolderPath endswith "\systeminfo.exe") and (ProcessCommandLine contains "group \"Domain Admins\"" or ProcessCommandLine contains "/domain" or ProcessCommandLine contains "trusted_domains" or ProcessCommandLine contains "whoami /all")
+
+// PowerShell Encoded Command Execution
+// source: detections/sigma/execution/powershell_encoded_command.yml
+DeviceProcessEvents
+| where (FolderPath endswith "\powershell.exe" or FolderPath endswith "\pwsh.exe") and (ProcessCommandLine contains " -enc " or ProcessCommandLine contains " -EncodedCommand " or ProcessCommandLine contains " -e ")
+
+// WMI Remote Process Creation
+// source: detections/sigma/lateral_movement/wmi_remote_process.yml
+DeviceProcessEvents
+| where InitiatingProcessFolderPath endswith "\WmiPrvSE.exe" and (FolderPath endswith "\cmd.exe" or FolderPath endswith "\powershell.exe" or FolderPath endswith "\pwsh.exe")
+
+// Registry Run Key Persistence
+// source: detections/sigma/persistence/registry_run_key.yml
+DeviceRegistryEvents
+| where RegistryKey endswith "\Software\Microsoft\Windows\CurrentVersion\Run*" or RegistryKey endswith "\Software\Microsoft\Windows\CurrentVersion\RunOnce*" or RegistryKey endswith "\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Run*"
+
+// Scheduled Task Creation via schtasks
+// source: detections/sigma/persistence/scheduled_task_creation.yml
+DeviceProcessEvents
+| where (FolderPath endswith "\schtasks.exe" and ProcessCommandLine contains "/create") and (not(ProcessCommandLine contains "\Microsoft\Windows\"))
+

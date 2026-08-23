@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+zeek_logs/
+*.db
+*.db-wal
+*.db-shm
+ptls_bridge_state.json
+*.pcap
+.DS_Store

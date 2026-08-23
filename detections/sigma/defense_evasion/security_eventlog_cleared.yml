@@ -1,0 +1,24 @@
+title: Security Event Log Cleared
+id: a0415263-e8f9-4001-9223-8e9f01234567
+status: stable
+description: Detects clearing of the Windows Security event log, a strong anti-forensics signal (Security Event ID 1102).
+references:
+  - https://attack.mitre.org/techniques/T1070/001/
+author: Amr Bakouban
+date: 2026/09/10
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 1102
+  condition: selection
+fields:
+  - SubjectUserName
+  - SubjectDomainName
+falsepositives:
+  - Very rare; log rotation does not emit 1102
+level: high
+tags:
+  - attack.defense_evasion
+  - attack.t1070.001

@@ -1,0 +1,17 @@
+CommandLine contains "sekurlsa::" or CommandLine contains "lsadump::" or CommandLine contains "kerberos::" or CommandLine contains "privilege::debug" or CommandLine contains "DumpCreds"
+
+(TargetImage endswith "\\lsass.exe" and (GrantedAccess contains "0x1010" or GrantedAccess contains "0x1410" or GrantedAccess contains "0x1438" or GrantedAccess contains "0x143a" or GrantedAccess contains "0x1fffff")) and (not((SourceImage endswith "\\wininit.exe" or SourceImage endswith "\\MsMpEng.exe")))
+
+(Image endswith "\\schtasks.exe" and CommandLine contains "/create") and (not(CommandLine contains "\\Microsoft\\Windows\\"))
+
+TargetObject contains "\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\" or TargetObject contains "\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\\" or TargetObject contains "\\Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Run\\"
+
+ParentImage endswith "\\WmiPrvSE.exe" and (Image endswith "\\cmd.exe" or Image endswith "\\powershell.exe" or Image endswith "\\pwsh.exe")
+
+EventID == 7045 and ((ServiceName contains "PSEXESVC" or ServiceName contains "PAExec") and (ImagePath contains "\\ADMIN$\\" or ImagePath contains "cmd.exe /c" or ImagePath contains "powershell"))
+
+(Image endswith "\\powershell.exe" or Image endswith "\\pwsh.exe") and (CommandLine contains " -enc " or CommandLine contains " -EncodedCommand " or CommandLine contains " -e ")
+
+(Image endswith "\\whoami.exe" or Image endswith "\\net.exe" or Image endswith "\\net1.exe" or Image endswith "\\nltest.exe" or Image endswith "\\systeminfo.exe") and (CommandLine contains "group \"Domain Admins\"" or CommandLine contains "/domain" or CommandLine contains "trusted_domains" or CommandLine contains "whoami /all")
+
+EventID == 1102

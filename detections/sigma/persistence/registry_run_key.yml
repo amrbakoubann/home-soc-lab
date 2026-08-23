@@ -1,0 +1,28 @@
+title: Registry Run Key Persistence
+id: 4e5f6071-8293-4a45-9c6d-2e3f4a5b6c7d
+status: experimental
+description: Detects creation or modification of autorun Run/RunOnce registry keys (Sysmon Event ID 13).
+references:
+  - https://attack.mitre.org/techniques/T1547/001/
+author: Amr Bakouban
+date: 2026/09/10
+logsource:
+  product: windows
+  category: registry_set
+detection:
+  selection:
+    TargetObject|contains:
+      - '\Software\Microsoft\Windows\CurrentVersion\Run\'
+      - '\Software\Microsoft\Windows\CurrentVersion\RunOnce\'
+      - '\Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Run\'
+  condition: selection
+fields:
+  - Image
+  - TargetObject
+  - Details
+falsepositives:
+  - Legitimate installers writing autostart entries
+level: medium
+tags:
+  - attack.persistence
+  - attack.t1547.001

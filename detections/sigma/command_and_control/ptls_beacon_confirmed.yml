@@ -1,0 +1,34 @@
+title: PTLS-Confirmed Encrypted C2 Beacon
+id: 8a1f2c30-4d5e-4a6b-9c7d-0e1f2a3b4c5d
+status: experimental
+description: >
+  The Passive TLS Forensics Engine confirmed beaconing behavior on an
+  encrypted flow (Layer 2 LSTM verdict = BEACON) after Layer 1 flagged it.
+  This rule surfaces that verdict from the ptls.alerts dataset so the
+  network-model detection lands in the same queue as endpoint alerts.
+references:
+  - https://attack.mitre.org/techniques/T1071/001/
+  - https://github.com/amrbakoubann/PassiveTLSForensicsEngine
+author: Amr Bakouban
+date: 2026/09/10
+logsource:
+  product: ptls
+  service: alerts
+detection:
+  selection:
+    event.dataset: 'ptls.alerts'
+    ptls.verdict: 'BEACON'
+  condition: selection
+fields:
+  - source.ip
+  - destination.ip
+  - tls.client.server_name
+  - tls.client.ja4
+  - ptls.layer2_score
+falsepositives:
+  - Long-lived polling APIs not present in allowlist.json (tune the allowlist)
+level: high
+tags:
+  - attack.command_and_control
+  - attack.t1071.001
+  - attack.t1573.002

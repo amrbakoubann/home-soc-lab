@@ -1,0 +1,17 @@
+any where process.command_line like~ ("*sekurlsa::*", "*lsadump::*", "*kerberos::*", "*privilege::debug*", "*DumpCreds*")
+
+any where (winlog.event_data.TargetImage:"*\\lsass.exe" and (winlog.event_data.GrantedAccess like~ ("*0x1010*", "*0x1410*", "*0x1438*", "*0x143a*", "*0x1fffff*"))) and (not (process.executable.caseless like~ ("*\\wininit.exe", "*\\MsMpEng.exe")))
+
+any where (process.executable.caseless:"*\\schtasks.exe" and process.command_line:"*/create*") and (not process.command_line:"*\\Microsoft\\Windows\\*")
+
+any where registry.path like~ ("*\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\*", "*\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce\\*", "*\\Software\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Run\\*")
+
+any where process.parent.executable.caseless:"*\\WmiPrvSE.exe" and (process.executable.caseless like~ ("*\\cmd.exe", "*\\powershell.exe", "*\\pwsh.exe"))
+
+any where winlog.channel:"System" and (event.code:"7045" and ((winlog.event_data.ServiceName like~ ("*PSEXESVC*", "*PAExec*")) and (winlog.event_data.ImagePath like~ ("*\\ADMIN$\\*", "*cmd.exe /c*", "*powershell*"))))
+
+any where (process.executable.caseless like~ ("*\\powershell.exe", "*\\pwsh.exe")) and (process.command_line like~ ("* -enc *", "* -EncodedCommand *", "* -e *"))
+
+any where (process.executable.caseless like~ ("*\\whoami.exe", "*\\net.exe", "*\\net1.exe", "*\\nltest.exe", "*\\systeminfo.exe")) and (process.command_line like~ ("*group \"Domain Admins\"*", "*/domain*", "*trusted_domains*", "*whoami /all*"))
+
+any where winlog.channel:"Security" and event.code:"1102"

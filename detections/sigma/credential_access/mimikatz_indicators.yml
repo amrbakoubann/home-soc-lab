@@ -1,0 +1,30 @@
+title: Mimikatz Command-Line and Module Indicators
+id: 3d4e5f60-7182-4934-8b5c-1d2e3f4a5b6c
+status: experimental
+description: Detects common Mimikatz module names and command-line strings in process creation events.
+references:
+  - https://attack.mitre.org/software/S0002/
+author: Amr Bakouban
+date: 2026/09/10
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_cli:
+    CommandLine|contains:
+      - 'sekurlsa::'
+      - 'lsadump::'
+      - 'kerberos::'
+      - 'privilege::debug'
+      - 'DumpCreds'
+  condition: selection_cli
+fields:
+  - Image
+  - CommandLine
+  - User
+falsepositives:
+  - Security research on an authorized host
+level: critical
+tags:
+  - attack.credential_access
+  - attack.t1003
